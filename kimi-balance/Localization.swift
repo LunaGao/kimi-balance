@@ -49,6 +49,26 @@ func localized(_ key: String, _ arguments: CVarArg...) -> String {
     return arguments.isEmpty ? format : String(format: format, arguments: arguments)
 }
 
+func localizedExpirationTime(_ expirationTime: String) -> String {
+    var text = expirationTime.trimmingCharacters(in: .whitespacesAndNewlines)
+    let prefixes = [
+        "有效期至", "有效期", "截止日期", "截止时间", "截止至", "截止于", "截至",
+        "到期时间", "到期日", "到期", "截止",
+        "Expires on", "Expires at", "Expires", "Expiry date", "Valid until"
+    ]
+    for prefix in prefixes {
+        guard text.range(of: prefix, options: [.anchored, .caseInsensitive]) != nil else { continue }
+        text = String(text.dropFirst(prefix.count))
+            .trimmingCharacters(in: CharacterSet(charactersIn: " :："))
+        break
+    }
+    for suffix in ["到期", "截止"] where text.hasSuffix(suffix) {
+        text = String(text.dropLast(suffix.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+        break
+    }
+    return text
+}
+
 func localizedResetTime(_ resetTime: String) -> String {
     let text = resetTime.trimmingCharacters(in: .whitespacesAndNewlines)
     switch AppLanguage.current {

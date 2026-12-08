@@ -14,6 +14,9 @@ final class SubscriptionModel: NSObject, ObservableObject, WKNavigationDelegate 
     @Published private(set) var fiveHourUsage = "--"
     @Published private(set) var fiveHourResetTime = "--"
     @Published private(set) var fiveHourResetDate: Date?
+    @Published private(set) var giftUsage: String?
+    @Published private(set) var giftExpirationTime: String?
+    @Published private(set) var giftExpirationDate: Date?
     @Published private(set) var avatarURL: URL?
 
     private let subscriptionURL = URL(string: "https://www.kimi.com/settings/subscription")!
@@ -124,6 +127,9 @@ final class SubscriptionModel: NSObject, ObservableObject, WKNavigationDelegate 
         fiveHourUsage = "--"
         fiveHourResetTime = "--"
         fiveHourResetDate = nil
+        giftUsage = nil
+        giftExpirationTime = nil
+        giftExpirationDate = nil
         avatarURL = nil
     }
 
@@ -168,6 +174,34 @@ final class SubscriptionModel: NSObject, ObservableObject, WKNavigationDelegate 
             }
         }
 
+        let dateOnlyPatterns = [
+            (#"\d{4}-\d{1,2}-\d{1,2}"#, "yyyy-MM-dd", true),
+            (#"\d{4}/\d{1,2}/\d{1,2}"#, "yyyy/MM/dd", true),
+            (#"\d{4}年\d{1,2}月\d{1,2}日"#, "yyyy年M月d日", true),
+            (#"\d{1,2}-\d{1,2}"#, "MM-dd", false),
+            (#"\d{1,2}/\d{1,2}"#, "MM/dd", false),
+            (#"\d{1,2}月\d{1,2}日"#, "M月d日", false)
+        ]
+        for (pattern, format, includesYear) in dateOnlyPatterns {
+            guard let range = resetTime.range(of: pattern, options: .regularExpression) else { continue }
+            formatter.dateFormat = format
+            guard let parsedDate = formatter.date(from: String(resetTime[range])) else { continue }
+            var date = parsedDate
+            if !includesYear {
+                let currentYear = calendar.component(.year, from: now)
+                var components = calendar.dateComponents([.month, .day], from: parsedDate)
+                components.year = currentYear
+                guard let currentYearDate = calendar.date(from: components) else { continue }
+                date = currentYearDate
+                if date < now {
+                    components.year = currentYear + 1
+                    guard let nextYearDate = calendar.date(from: components) else { continue }
+                    date = nextYearDate
+                }
+            }
+            return calendar.date(bySettingHour: 23, minute: 59, second: 59, of: date)
+        }
+
         let relativePattern = #"(\d+(?:\.\d+)?)\s*(天|小时|分钟|分|秒|days?|d|hours?|hrs?|hr|h|minutes?|mins?|min|m|seconds?|secs?|sec|s)"#
         guard let regex = try? NSRegularExpression(
             pattern: relativePattern,
@@ -209,7 +243,7 @@ final class SubscriptionModel: NSObject, ObservableObject, WKNavigationDelegate 
                             const index = lines.findIndex(line => pattern.test(line));
                             if (index < 0) return [];
                             const nextSection = lines.slice(index + 1).findIndex(line =>
-                                /5\\s*(?:小时|hours?)|7\\s*(?:天|days?)|总使用量|total usage/i.test(line)
+                                /5[\\s-]*(?:小时|hours?)|7\\s*(?:天|days?)|总使用量|total usage|赠送额度|gift\\s*credits?|bonus\\s*credits?/i.test(line)
                             );
                             const end = nextSection < 0
                                 ? Math.min(lines.length, index + 12)
@@ -226,13 +260,20 @@ final class SubscriptionModel: NSObject, ObservableObject, WKNavigationDelegate 
                             return section.find(line => /重置|重设|Reset/i.test(line)) || null;
                         }
 
+                        function expirationIn(section) {
+                            return section.find(line => /有效期|到期|截止|Expir/i.test(line)) || null;
+                        }
+
                         const totalSection = sectionFor(/总使用量|total usage/i);
-                        const fiveHourSection = sectionFor(/5\\s*(?:小时|hours?)/i);
+                        const fiveHourSection = sectionFor(/5[\\s-]*(?:小时|hours?)/i);
+                        const giftSection = sectionFor(/赠送额度|gift\\s*credits?|bonus\\s*credits?/i);
                         return {
                             total: usageIn(totalSection),
                             totalReset: resetIn(totalSection),
                             fiveHour: usageIn(fiveHourSection),
-                            fiveHourReset: resetIn(fiveHourSection)
+                            fiveHourReset: resetIn(fiveHourSection),
+                            gift: usageIn(giftSection),
+                            giftExpiration: expirationIn(giftSection)
                         };
                     })()
                     """
@@ -251,7 +292,17 @@ final class SubscriptionModel: NSObject, ObservableObject, WKNavigationDelegate 
                     fiveHourResetTime = reset
                     fiveHourResetDate = Self.resetDate(from: reset)
                 }
-                if total != nil && fiveHour != nil { return }
+                if total != nil && fiveHour != nil {
+                    giftUsage = values["gift"] as? String
+                    if let expiration = values["giftExpiration"] as? String {
+                        giftExpirationTime = expiration
+                        giftExpirationDate = Self.resetDate(from: expiration)
+                    } else {
+                        giftExpirationTime = nil
+                        giftExpirationDate = nil
+                    }
+                    return
+                }
             }
             if generation == loadGeneration {
                 showLogin()
@@ -338,7 +389,7 @@ struct ContentView: View {
                         .foregroundStyle(.green)
                     Text(localized("main.auto_refresh"))
                         .font(.title2)
-                    HStack(spacing: 40) {
+                    HStack(spacing: 24) {
                         VStack {
                             Text(localized("main.total_usage"))
                                 .foregroundStyle(.secondary)
@@ -354,6 +405,19 @@ struct ContentView: View {
                                 .font(.title)
                             Text(localizedResetTime(model.fiveHourResetTime))
                                 .foregroundStyle(.secondary)
+                        }
+                        if let giftUsage = model.giftUsage {
+                            VStack {
+                                Text(localized("main.gift_usage"))
+                                    .foregroundStyle(.secondary)
+                                Text(giftUsage)
+                                    .font(.title)
+                                Text(localized(
+                                    "main.gift_expiration",
+                                    localizedExpirationTime(model.giftExpirationTime ?? "--")
+                                ))
+                                .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     Button(localized("main.refresh_now"), action: model.refresh)

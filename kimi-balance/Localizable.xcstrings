@@ -21,6 +21,23 @@
         }
       }
     },
+    "accessibility.gift_usage" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift Credits: %@, Expires: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "赠送额度：%@，截止日期：%@"
+          }
+        }
+      }
+    },
     "accessibility.usage" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -149,6 +166,40 @@
         }
       }
     },
+    "main.gift_expiration" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 到期"
+          }
+        }
+      }
+    },
+    "main.gift_usage" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift Credits"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "赠送额度"
+          }
+        }
+      }
+    },
     "main.login_completed" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -264,6 +315,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "5小时用量：%@"
+          }
+        }
+      }
+    },
+    "menu.gift_expiration" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift Credits Expire: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "赠送额度截止日期：%@"
+          }
+        }
+      }
+    },
+    "menu.gift_usage" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift Credits: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "赠送额度：%@"
           }
         }
       }
@@ -995,6 +1080,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圆形进度"
+          }
+        }
+      }
+    },
+    "status.gift_usage" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gift %@"
           }
         }
       }

@@ -16,6 +16,8 @@ final class StatusBarController: NSObject {
     private var totalResetItem: NSMenuItem!
     private var fiveHourUsageItem: NSMenuItem!
     private var fiveHourResetItem: NSMenuItem!
+    private var giftUsageItem: NSMenuItem!
+    private var giftExpirationItem: NSMenuItem!
     private var refreshItem: NSMenuItem!
     private var howToUseItem: NSMenuItem!
     private var settingsItem: NSMenuItem!
@@ -86,10 +88,14 @@ final class StatusBarController: NSObject {
         totalResetItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         fiveHourUsageItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         fiveHourResetItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        giftUsageItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        giftExpirationItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         menu.addItem(totalUsageItem)
         menu.addItem(totalResetItem)
         menu.addItem(fiveHourUsageItem)
         menu.addItem(fiveHourResetItem)
+        menu.addItem(giftUsageItem)
+        menu.addItem(giftExpirationItem)
 
         refreshItem = NSMenuItem(
             title: localized("menu.refresh_now"),
@@ -193,6 +199,13 @@ final class StatusBarController: NSObject {
         updateLocalizedContent()
     }
 
+    private var activeGiftUsage: String? {
+        guard !model.isLoginRequired,
+              usageProgress(model.totalUsage) >= 1,
+              let giftUsage = model.giftUsage else { return nil }
+        return giftUsage
+    }
+
     private func updateLocalizedContent() {
         statusItem.button?.toolTip = localized("app.title")
         totalUsageItem.title = localized("menu.total_usage", model.totalUsage)
@@ -204,6 +217,13 @@ final class StatusBarController: NSObject {
         fiveHourResetItem.title = localized(
             "menu.five_hour_reset",
             localizedResetTime(model.fiveHourResetTime)
+        )
+        giftUsageItem.isHidden = activeGiftUsage == nil
+        giftExpirationItem.isHidden = activeGiftUsage == nil
+        giftUsageItem.title = localized("menu.gift_usage", activeGiftUsage ?? "--")
+        giftExpirationItem.title = localized(
+            "menu.gift_expiration",
+            localizedExpirationTime(model.giftExpirationTime ?? "--")
         )
         refreshItem.title = localized("menu.refresh_now")
         howToUseItem.title = localized("settings.how_to_use")
@@ -220,7 +240,9 @@ final class StatusBarController: NSObject {
             view.removeFromSuperview()
         }
 
-        if !model.isLoginRequired, usageProgress(model.totalUsage) >= 1 {
+        if !model.isLoginRequired,
+           usageProgress(model.totalUsage) >= 1,
+           activeGiftUsage.map({ usageProgress($0) >= 1 }) ?? true {
             if settings.avatar, let avatarImage {
                 contentStackView.addArrangedSubview(NSImageView(image: avatarImage))
             }
@@ -239,9 +261,14 @@ final class StatusBarController: NSObject {
                 contentStackView.addArrangedSubview(NSImageView(image: avatarImage))
             case .text:
                 guard settings.text else { continue }
-                let text = model.isLoginRequired
-                    ? localized("status.sign_in_required")
-                    : localized("status.usage_summary", model.totalUsage, model.fiveHourUsage)
+                let text: String
+                if model.isLoginRequired {
+                    text = localized("status.sign_in_required")
+                } else if let giftUsage = activeGiftUsage {
+                    text = localized("status.gift_usage", giftUsage)
+                } else {
+                    text = localized("status.usage_summary", model.totalUsage, model.fiveHourUsage)
+                }
                 let textField = NSTextField(labelWithString: text)
                 textField.font = statusItem.button?.font
                 textField.textColor = statusBarContentColor
@@ -289,6 +316,30 @@ final class StatusBarController: NSObject {
         showsExpirationProgress: Bool = true
     ) -> NSImage {
         let color: NSColor = isTemplate ? .labelColor : statusBarContentColor
+        if let giftUsage = activeGiftUsage {
+            let image = NSImage(size: NSSize(width: 18, height: 18))
+            image.lockFocus()
+            let rect = NSRect(x: 0, y: 0, width: 18, height: 18)
+            drawCircularProgress(usageProgress(giftUsage), in: rect, color: color)
+            if showsExpirationProgress {
+                drawExpirationProgress(
+                    resetDate: model.giftExpirationDate,
+                    period: .month,
+                    value: 1,
+                    in: rect,
+                    color: color
+                )
+            }
+            image.unlockFocus()
+            image.isTemplate = isTemplate
+            image.accessibilityDescription = localized(
+                "accessibility.gift_usage",
+                giftUsage,
+                localizedExpirationTime(model.giftExpirationTime ?? "--")
+            )
+            return image
+        }
+
         let image = NSImage(size: NSSize(width: 40, height: 18))
         image.lockFocus()
         let totalRect = NSRect(x: 0, y: 0, width: 18, height: 18)
