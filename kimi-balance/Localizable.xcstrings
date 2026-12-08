@@ -109,6 +109,9 @@
     "GitHub" : {
 
     },
+    "Kimi Login" : {
+
+    },
     "LunaGao/kimi-balance" : {
 
     },
@@ -312,23 +315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置…"
-          }
-        }
-      }
-    },
-    "menu.show_main_window" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Main Window"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示主窗口"
           }
         }
       }
@@ -764,13 +750,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app appears in the macOS menu bar. It does not open the main window automatically."
+            "value" : "The app appears in the macOS menu bar. It does not open a window automatically."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "应用会显示在 macOS 菜单栏中，不会自动打开主窗口。"
+            "value" : "应用会显示在 macOS 菜单栏中，不会自动打开窗口。"
           }
         }
       }
@@ -798,13 +784,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the menu bar menu and choose “Show Main Window”, then sign in on the kimi.com page."
+            "value" : "Open the menu bar menu and choose “Settings…”, then select the “Kimi Login” tab and sign in on the kimi.com page."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开菜单栏菜单并选择“显示主窗口”，然后在 kimi.com 页面中登录。"
+            "value" : "打开菜单栏菜单并选择“设置…”，切换到“Kimi Login”标签页，然后在 kimi.com 页面中登录。"
           }
         }
       }
@@ -900,13 +886,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usage refreshes every 60 seconds by default. Choose “Refresh Now” for an immediate update. Closing the main window does not stop background refreshes."
+            "value" : "Usage refreshes every 60 seconds by default. Choose “Refresh Now” for an immediate update. Closing the window does not stop background refreshes."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用量默认每 60 秒刷新一次。选择“立即刷新”可立即更新。关闭主窗口不会停止后台刷新。"
+            "value" : "用量默认每 60 秒刷新一次。选择“立即刷新”可立即更新。关闭窗口不会停止后台刷新。"
           }
         }
       }

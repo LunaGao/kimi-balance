@@ -8,6 +8,7 @@ final class StatusBarController: NSObject {
     private let model: SubscriptionModel
     private let updaterController: SPUStandardUpdaterController
     private let openMainWindowAction: () -> Void
+    private let showHowToUseAction: () -> Void
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let contentStackView = NSStackView()
     private var cancellables = Set<AnyCancellable>()
@@ -16,7 +17,7 @@ final class StatusBarController: NSObject {
     private var fiveHourUsageItem: NSMenuItem!
     private var fiveHourResetItem: NSMenuItem!
     private var refreshItem: NSMenuItem!
-    private var mainWindowItem: NSMenuItem!
+    private var howToUseItem: NSMenuItem!
     private var settingsItem: NSMenuItem!
     private var updateItem: NSMenuItem!
     private var quitItem: NSMenuItem!
@@ -24,16 +25,17 @@ final class StatusBarController: NSObject {
     private var avatarLoadTask: Task<Void, Never>?
     private var loadedAvatarURL: URL?
     private var avatarImage: NSImage?
-    private var settingsWindow: NSWindow?
 
     init(
         model: SubscriptionModel,
         updaterController: SPUStandardUpdaterController,
-        openMainWindow: @escaping () -> Void
+        openMainWindow: @escaping () -> Void,
+        showHowToUse: @escaping () -> Void
     ) {
         self.model = model
         self.updaterController = updaterController
         openMainWindowAction = openMainWindow
+        showHowToUseAction = showHowToUse
         super.init()
         StatusBarDisplaySettings.migrateIfNeeded()
         setupStatusItem()
@@ -98,13 +100,13 @@ final class StatusBarController: NSObject {
         menu.addItem(refreshItem)
         menu.addItem(.separator())
 
-        mainWindowItem = NSMenuItem(
-            title: localized("menu.show_main_window"),
-            action: #selector(openMainWindow),
-            keyEquivalent: "o"
+        howToUseItem = NSMenuItem(
+            title: localized("settings.how_to_use"),
+            action: #selector(showHowToUse),
+            keyEquivalent: ""
         )
-        mainWindowItem.target = self
-        menu.addItem(mainWindowItem)
+        howToUseItem.target = self
+        menu.addItem(howToUseItem)
 
         settingsItem = NSMenuItem(
             title: localized("menu.settings"),
@@ -204,12 +206,11 @@ final class StatusBarController: NSObject {
             localizedResetTime(model.fiveHourResetTime)
         )
         refreshItem.title = localized("menu.refresh_now")
-        mainWindowItem.title = localized("menu.show_main_window")
+        howToUseItem.title = localized("settings.how_to_use")
         settingsItem.title = localized("menu.settings")
         updateItem.title = localized(isUpdateAvailable ? "menu.update_available" : "menu.check_updates")
         quitItem.title = localized("menu.quit")
         avatarImage?.accessibilityDescription = localized("accessibility.avatar")
-        settingsWindow?.title = localized("settings.window_title")
     }
 
     private func updateStatusContent() {
@@ -217,6 +218,18 @@ final class StatusBarController: NSObject {
         for view in contentStackView.arrangedSubviews {
             contentStackView.removeArrangedSubview(view)
             view.removeFromSuperview()
+        }
+
+        if !model.isLoginRequired, usageProgress(model.totalUsage) >= 1 {
+            if settings.avatar, let avatarImage {
+                contentStackView.addArrangedSubview(NSImageView(image: avatarImage))
+            }
+            let textField = NSTextField(labelWithString: localizedResetTime(model.totalResetTime))
+            textField.font = statusItem.button?.font
+            textField.textColor = statusBarContentColor
+            contentStackView.addArrangedSubview(textField)
+            statusItem.length = max(20, ceil(contentStackView.fittingSize.width + 8))
+            return
         }
 
         for item in settings.contentOrder {
@@ -409,46 +422,12 @@ final class StatusBarController: NSObject {
         model.refresh()
     }
 
-    @objc private func openMainWindow() {
-        openMainWindowAction()
+    @objc private func showHowToUse() {
+        showHowToUseAction()
     }
 
     @objc private func showSettings() {
-        NSApp.setActivationPolicy(.regular)
-        let settingsWindowTitles: Set<String> = [
-            localized("settings.general"),
-            localized("settings.menu_bar"),
-            localized("settings.how_to_use"),
-            localized("settings.about"),
-            localized("settings.window_title")
-        ]
-        if let settingsWindow = settingsWindow ?? NSApp.windows.first(where: {
-            settingsWindowTitles.contains($0.title)
-        }) {
-            self.settingsWindow = settingsWindow
-            if settingsWindow.isMiniaturized {
-                settingsWindow.deminiaturize(nil)
-            }
-            settingsWindow.makeKeyAndOrderFront(nil)
-            settingsWindow.orderFrontRegardless()
-        } else {
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 600, height: 700),
-                styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                backing: .buffered,
-                defer: false
-            )
-            window.title = localized("settings.window_title")
-            window.contentView = NSHostingView(rootView: SettingsView())
-            window.contentMinSize = NSSize(width: 600, height: 500)
-            window.isReleasedWhenClosed = false
-            window.center()
-            window.makeKeyAndOrderFront(nil)
-            settingsWindow = window
-        }
-        DispatchQueue.main.async {
-            NSApp.activate()
-        }
+        openMainWindowAction()
     }
 
     @objc private func quit() {

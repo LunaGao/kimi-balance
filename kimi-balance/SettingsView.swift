@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import ServiceManagement
 import SwiftUI
 
@@ -119,7 +120,22 @@ private enum LegacyStatusBarDisplayMode: String {
     case circularProgress
 }
 
+enum SettingsTab {
+    case kimiLogin
+    case general
+    case menuBar
+    case howToUse
+    case about
+}
+
+@MainActor
+final class SettingsNavigation: ObservableObject {
+    @Published var selectedTab: SettingsTab = .kimiLogin
+}
+
 struct SettingsView: View {
+    @ObservedObject var model: SubscriptionModel
+    @ObservedObject var navigation: SettingsNavigation
     @AppStorage(AppLanguage.storageKey) private var appLanguage = AppLanguage.preferred.rawValue
     @AppStorage(LaunchAtLoginSettings.isEnabledKey) private var launchAtLogin = true
     @AppStorage(UsageRefreshSettings.intervalKey) private var usageRefreshInterval = UsageRefreshSettings.defaultInterval
@@ -131,7 +147,9 @@ struct SettingsView: View {
     @State private var isUpdatingLaunchAtLogin = false
     @State private var launchAtLoginError: String?
 
-    init() {
+    init(model: SubscriptionModel, navigation: SettingsNavigation) {
+        self.model = model
+        self.navigation = navigation
         StatusBarDisplaySettings.migrateIfNeeded()
     }
 
@@ -186,7 +204,13 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        TabView {
+        TabView(selection: $navigation.selectedTab) {
+            ContentView(model: model)
+                .tabItem {
+                    Label("Kimi Login", systemImage: "person.crop.circle")
+                }
+                .tag(SettingsTab.kimiLogin)
+
             Form {
                 Picker(localized("settings.language"), selection: $appLanguage) {
                     ForEach(AppLanguage.allCases) { language in
@@ -233,6 +257,7 @@ struct SettingsView: View {
             .tabItem {
                 Label(localized("settings.general"), systemImage: "gear")
             }
+            .tag(SettingsTab.general)
 
             Form {
                 Section {
@@ -269,6 +294,7 @@ struct SettingsView: View {
             .tabItem {
                 Label(localized("settings.menu_bar"), systemImage: "menubar.rectangle")
             }
+            .tag(SettingsTab.menuBar)
 
             Form {
                 InstructionStep(
@@ -301,6 +327,7 @@ struct SettingsView: View {
             .tabItem {
                 Label(localized("settings.how_to_use"), systemImage: "questionmark.circle")
             }
+            .tag(SettingsTab.howToUse)
 
             Form {
                 LabeledContent(localized("settings.application"), value: "Kimi Balance")
@@ -321,8 +348,9 @@ struct SettingsView: View {
             .tabItem {
                 Label(localized("settings.about"), systemImage: "info.circle")
             }
+            .tag(SettingsTab.about)
         }
-        .frame(width: 600)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(\.locale, Locale(identifier: appLanguage))
         .alert(localized("settings.launch_at_login"), isPresented: Binding(
             get: { launchAtLoginError != nil },
@@ -404,5 +432,5 @@ private struct InstructionStep: View {
 }
 
 #Preview {
-    SettingsView()
+    SettingsView(model: SubscriptionModel(), navigation: SettingsNavigation())
 }

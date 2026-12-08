@@ -380,7 +380,7 @@ struct ContentView: View {
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
             }
         }
-        .frame(minWidth: 900, minHeight: 620)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(\.locale, Locale(identifier: appLanguage))
     }
 }

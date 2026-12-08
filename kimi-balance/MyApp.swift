@@ -4,7 +4,8 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, SPUStandardUserDriverDelegate {
-    private let subscriptionModel = SubscriptionModel()
+    let subscriptionModel = SubscriptionModel()
+    let settingsNavigation = SettingsNavigation()
     private lazy var updaterController = SPUStandardUpdaterController(
         startingUpdater: true,
         updaterDelegate: nil,
@@ -31,7 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUStandardUserDriverD
         statusBarController = StatusBarController(
             model: subscriptionModel,
             updaterController: updaterController,
-            openMainWindow: showMainWindow
+            openMainWindow: showMainWindow,
+            showHowToUse: showHowToUseWindow
         )
     }
 
@@ -75,6 +77,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUStandardUserDriverD
         mainWindow?.title = localized("app.title")
     }
 
+    private func showHowToUseWindow() {
+        settingsNavigation.selectedTab = .howToUse
+        showMainWindow()
+    }
+
     private func showMainWindow() {
         NSApp.setActivationPolicy(.regular)
         if let mainWindow {
@@ -85,13 +92,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUStandardUserDriverD
             mainWindow.orderFrontRegardless()
         } else {
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 900, height: 620),
+                contentRect: NSRect(x: 0, y: 0, width: 900, height: 700),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable],
                 backing: .buffered,
                 defer: false
             )
             window.title = localized("app.title")
-            window.contentView = NSHostingView(rootView: ContentView(model: subscriptionModel))
+            window.contentView = NSHostingView(rootView: SettingsView(
+                model: subscriptionModel,
+                navigation: settingsNavigation
+            ))
+            window.contentMinSize = NSSize(width: 600, height: 500)
             window.isReleasedWhenClosed = false
             window.center()
             window.makeKeyAndOrderFront(nil)
@@ -109,7 +120,10 @@ struct MyApp: App {
 
     var body: some Scene {
         Settings {
-            SettingsView()
+            SettingsView(
+                model: appDelegate.subscriptionModel,
+                navigation: appDelegate.settingsNavigation
+            )
         }
     }
 }
