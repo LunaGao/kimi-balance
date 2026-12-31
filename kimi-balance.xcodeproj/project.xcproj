@@ -20,6 +20,13 @@
         "up-to-next-major-version": "2.9.2",
       },
     },
+    {
+      "kind": "remote",
+      "repository": "https://github.com/getsentry/sentry-cocoa",
+      "version": {
+        "up-to-next-major-version": "9.38.0",
+      },
+    },
   ],
   "files": [
     {
@@ -66,13 +73,18 @@
           "product-name": "Sparkle",
           "build-phase": { "build-phase": "frameworks" },
         },
+        {
+          "package": "sentry-cocoa",
+          "product-name": "SentrySPM",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CODE_SIGN_ENTITLEMENTS": "kimi-balance/kimi-balance.entitlements",
         "CODE_SIGN_IDENTITY[sdk=macosx*]": "Apple Development",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "9",
+        "CURRENT_PROJECT_VERSION": "10",
         "DEVELOPMENT_TEAM": "KFNX7T9G9N",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -96,7 +108,7 @@
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
         "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "@executable_path/../Frameworks",
-        "MARKETING_VERSION": "1.8",
+        "MARKETING_VERSION": "1.9",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.maomishen.kimibalance",
         "PRODUCT_NAME": "Kimi Balance",
         "REGISTER_APP_GROUPS": "YES",

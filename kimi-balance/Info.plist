@@ -8,5 +8,7 @@
     <string>https://github.com/LunaGao/kimi-balance/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key>
     <string>997AkMfQML81pL8Bs/J3ZuF4iwb0syGQB8xVki2uZ1U=</string>
+    <key>SentryDSN</key>
+    <string>https://1c7a741105d3131a88f6fc06a0b6c22e@o244811.ingest.us.sentry.io/4512694054486016</string>
 </dict>
 </plist>

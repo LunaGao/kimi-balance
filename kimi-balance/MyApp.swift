@@ -1,4 +1,5 @@
 import AppKit
+import SentrySwift
 import Sparkle
 import SwiftUI
 
@@ -15,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUStandardUserDriverD
     private var mainWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        configureSentry()
         LaunchAtLoginSettings.applyPreference()
         NSApp.setActivationPolicy(.accessory)
         NotificationCenter.default.addObserver(
@@ -39,6 +41,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUStandardUserDriverD
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    private func configureSentry() {
+        guard let dsn = Bundle.main.object(forInfoDictionaryKey: "SentryDSN") as? String,
+              !dsn.isEmpty else { return }
+
+        SentrySDK.start { options in
+            options.dsn = dsn
+            options.debug = false
+            #if DEBUG
+            options.environment = "development"
+            options.tracesSampleRate = 1.0
+            #else
+            options.environment = "production"
+            options.tracesSampleRate = 0.1
+            #endif
+            options.enableUncaughtNSExceptionReporting = true
+            options.enableAppHangTracking = true
+            options.enableAutoSessionTracking = true
+            options.attachStacktrace = true
+            options.enableLogs = true
+            options.sendDefaultPii = false
+        }
     }
 
     var supportsGentleScheduledUpdateReminders: Bool {

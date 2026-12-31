@@ -73,6 +73,23 @@ jobs:
             DEVELOPMENT_TEAM=KFNX7T9G9N \
             archive
 
+      - name: Upload dSYMs to Sentry
+        shell: bash
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
+            echo "SENTRY_AUTH_TOKEN secret is not set; skipping dSYM upload."
+            exit 0
+          fi
+          curl -fsSL https://cli.sentry.dev/install | bash
+          "${HOME}/.local/bin/sentry" debug-file upload maomishen/kimi-balance \
+            "build/KimiBalance.xcarchive/dSYMs" \
+            --type dsym \
+            --include-sources \
+            --wait
+
       - name: Export Developer ID application
         shell: bash
         run: |

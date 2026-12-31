@@ -2,7 +2,7 @@
 
 一款原生 macOS 菜单栏应用，用于展示 Kimi 订阅的总使用量和 5 小时用量，并在后台自动刷新数据。
 
-- 当前版本：1.8 (9)
+- 当前版本：1.9 (10)
 - GitHub：[LunaGao/kimi-balance](https://github.com/LunaGao/kimi-balance)
 - 下载：[Releases](https://github.com/LunaGao/kimi-balance/releases)
 
@@ -25,6 +25,7 @@
 - 支持开机自动启动，默认开启，可在设置中关闭。
 - 合并窗口提供 Kimi Login、设置、中英文操作指南、版本号、构建号、GitHub 仓库和数据来源入口。
 - 使用 Sparkle 检查应用更新，发现新版本时在菜单栏显示更新提醒。
+- 集成 Sentry 崩溃与异常监控，自动捕获崩溃、未捕获异常、主线程卡死和会话异常退出，便于排查自动退出问题。
 
 ## 使用说明
 
